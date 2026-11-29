@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desain</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF0F2;--surface:#fff;--text:#1B1E21;--muted:#5C646B;--line:#D5D9DD;--accent:#C4492B;--btn:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#15181B;--surface:#1F2327;--text:#ECEEF0;--muted:#9AA3AA;--line:#33393E;--accent:#E8704A;--btn:#262B30;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+a{color:var(--accent)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;font-weight:500;margin:16px 0 12px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:500;margin:40px 0 10px}
+p{margin:0 0 14px;max-width:68ch}
+.lead{color:var(--muted);font-size:18px}
+.viewer{position:relative;height:min(62vh,460px);min-height:320px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:24px}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.chips{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.chip{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.hint{position:absolute;right:12px;bottom:8px;font-size:12px;color:var(--muted);pointer-events:none}
+.ctl{padding-top:14px}
+.ctl label{font-size:13px;color:var(--muted)}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--text);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.mod{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px 18px}
+.mod h3{font-size:16px;font-weight:500;margin:0 0 8px}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:42%}
+.note{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../../">Semua desain</a></p>
+<p class="note" id="kode" style="margin:20px 0 0"></p>
+<h1 id="judul" style="margin-top:4px"></h1>
+<p class="lead" id="ringkasan"></p>
+<div class="viewer">
+<canvas id="c3" aria-label="Model 3D"></canvas>
+<div class="chips" id="chips"></div>
+<div class="hint">Seret untuk memutar</div>
+</div>
+<div class="ctl">
+<div id="sliderBox"><label for="sl3">Jarak pisah</label><input id="sl3" type="range" min="0" max="100" value="0"></div>
+<div class="btns" id="btns"></div>
+</div>
+<div id="isi"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/*DESIGN_START*/
+var DESIGN = {
+  kode: "RM-001",
+  judul: "Rak pakaian modular, dua bagian",
+  ringkasan: "Rangka gantung dan kabinet laci dibuat sebagai dua modul terpisah. Putar modelnya, pisahkan kedua modul, dan buka lacinya.",
+  label: ["Modul A: rangka besi, rel, rak kayu", "Modul B: kabinet 2 laci, kaki"],
+  bagian: [
+    {nama: "Modul A: rangka atas", isi: ["Besi hollow persegi sekitar 20×20 mm, powder coating terracotta.", "Satu rel gantung dengan bracket persegi kecil di kedua sisi.", "Satu rak kayu solid natural, tebal sekitar 2 cm.", "Beban rel minimal 15–20 kg."]},
+    {nama: "Modul B: kabinet bawah", isi: ["Boks plat besi dengan dua laci berpanel perforasi pola titik.", "Handle tab merah tua dan rel laci full-extension.", "Empat kaki besi dengan leveling foot karet.", "Bagian atas rata sebagai dudukan Modul A."]}
+  ],
+  sambungan: "Opsi utama: pelat dudukan di atas Modul B dengan empat baut M8 ke kaki Modul A, sehingga mudah dibongkar. Opsi alternatif: pin penahan tanpa baut. Pada model, empat pin perak di atas kabinet menunjukkan titik sambungnya.",
+  dimensi: [["Total", "Lebar 70 × dalam 45 × tinggi 170 cm"], ["Modul A", "Tinggi sekitar 117 cm"], ["Modul B", "Tinggi sekitar 53 cm, termasuk kaki"], ["Warna besi", "Terracotta matte, powder coating"], ["Handle", "Merah tua kontras"], ["Kayu", "Natural, clear coat atau politur matte"]],
+  catatan: ["Apakah Modul A harus bisa berdiri sendiri? Jika ya, stabilitasnya perlu dihitung. Jika tidak, cukup dikunci ke Modul B.", "Baut atau pin? Baut dengan pelat dudukan lebih toleran terhadap pengerjaan las yang kurang presisi.", "Dimensi adalah perkiraan dari proporsi foto. Ukur ulang sesuai ruang sebelum produksi."],
+  kamera: {radius: 390, target: [0, 100, 0]}
+};
+/*DESIGN_END*/
+
+/*MODEL_START*/
+function buildModel(THREE, H) {
+  var W = 70, D = 45, T = 2.2, S = [[-1,-1],[1,-1],[-1,1],[1,1]], steel = H.mat.steel, dark = H.mat.dark, inner = H.mat.inner;
+  var tc = document.createElement('canvas'); tc.width = 512; tc.height = 256;
+  var cx = tc.getContext('2d'); cx.fillStyle = '#D2573A'; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#7d311f';
+  for (var i = 0; i < 32; i++) for (var j = 0; j < 16; j++) { cx.beginPath(); cx.arc(i*16 + (j%2)*8 + 8, j*16 + 8, 2.6, 0, 6.283); cx.fill(); }
+  var perf = new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(tc), roughness: 0.55, metalness: 0.2});
+  var modB = new THREE.Group(), modA = new THREE.Group(); H.scene.add(modB); H.scene.add(modA);
+  var lx = W/2 - 2, lz = D/2 - 2;
+  S.forEach(function (s) { H.box(2.5,12,2.5, s[0]*lx,6,s[1]*lz, steel, modB); H.box(3,0.8,3, s[0]*lx,0.4,s[1]*lz, dark, modB); });
+  H.box(1,41,D, -W/2+0.5,32.5,0, steel, modB); H.box(1,41,D, W/2-0.5,32.5,0, steel, modB);
+  H.box(W,41,1, 0,32.5,-D/2+0.5, steel, modB); H.box(W,1,D, 0,12.5,0, steel, modB); H.box(W,1,D, 0,52.5,0, steel, modB);
+  S.forEach(function (s) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,3,16), H.mat.silver); p.position.set(s[0]*(W/2-1.1), 54, s[1]*(D/2-1.1)); p.castShadow = true; modB.add(p); });
+  function drawer(yc) {
+    var g = new THREE.Group(); g.position.y = yc; modB.add(g);
+    var f = new THREE.Mesh(new THREE.BoxGeometry(W-2.4,17,1.2), [steel,steel,steel,steel,perf,steel]); f.position.set(0,0,D/2-0.6); f.castShadow = true; g.add(f);
+    H.box(8,1.2,1.8, 0,6.2,D/2+0.5, dark, g); H.box(W-4,0.8,36, 0,-7.6,D/2-19.2, inner, g);
+    H.box(0.8,10,36, -(W-4)/2,-3,D/2-19.2, inner, g); H.box(0.8,10,36, (W-4)/2,-3,D/2-19.2, inner, g); H.box(W-4,10,0.8, 0,-3,D/2-37.2, inner, g);
+    return g;
+  }
+  drawer(42.5); var d2 = drawer(23);
+  S.forEach(function (s) { H.box(T,117,T, s[0]*(W/2-T/2),111.5,s[1]*(D/2-T/2), steel, modA); });
+  [54.1, 103.8, 168.9].forEach(function (y) {
+    H.box(W,T,T, 0,y,D/2-T/2, steel, modA); H.box(W,T,T, 0,y,-D/2+T/2, steel, modA);
+    H.box(T,T,D-2*T, -W/2+T/2,y,0, steel, modA); H.box(T,T,D-2*T, W/2-T/2,y,0, steel, modA);
+  });
+  H.box(W-2*T,2.4,D-2*T, 0,105.2,0, H.mat.wood, modA);
+  var rail = new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,W-2*T,20), steel); rail.rotation.z = Math.PI/2; rail.position.set(0,156,0); rail.castShadow = true; modA.add(rail);
+  H.box(T,6,10, -W/2+T/2,159,0, steel, modA); H.box(T,6,10, W/2-T/2,159,0, steel, modA);
+  return {
+    explode: [{obj: modA, y: 60}],
+    aksi: [{label: "Buka laci", labelOn: "Tutup laci", apply: function (t) { d2.position.z = 28 * t; }}]
+  };
+}
+/*MODEL_END*/
+
+/* ====== BAGIAN 3: MESIN. Tidak perlu diubah. ====== */
+(function(){
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
+document.title=DESIGN.judul;
+document.getElementById('kode').textContent=DESIGN.kode||'';
+document.getElementById('judul').textContent=DESIGN.judul;
+document.getElementById('ringkasan').textContent=DESIGN.ringkasan;
+var chips=document.getElementById('chips');
+(DESIGN.label||[]).forEach(function(t){chips.appendChild(el('div',t,'chip'));});
+var isi=document.getElementById('isi');
+if(DESIGN.bagian&&DESIGN.bagian.length){isi.appendChild(el('h2','Bagian desain'));var cols=el('div',null,'cols');
+DESIGN.bagian.forEach(function(b){var m=el('div',null,'mod');m.appendChild(el('h3',b.nama));var u=el('ul');b.isi.forEach(function(x){u.appendChild(el('li',x));});m.appendChild(u);cols.appendChild(m);});isi.appendChild(cols);}
+if(DESIGN.sambungan){isi.appendChild(el('h2','Sambungan'));isi.appendChild(el('p',DESIGN.sambungan));}
+if(DESIGN.dimensi&&DESIGN.dimensi.length){isi.appendChild(el('h2','Dimensi dan bahan'));var tb=el('table');DESIGN.dimensi.forEach(function(r){var tr=el('tr');tr.appendChild(el('td',r[0]));tr.appendChild(el('td',r[1]));tb.appendChild(tr);});isi.appendChild(tb);}
+if(DESIGN.catatan&&DESIGN.catatan.length){isi.appendChild(el('h2','Yang perlu diputuskan'));var cu=el('ul');DESIGN.catatan.forEach(function(x){cu.appendChild(el('li',x));});isi.appendChild(cu);}
+isi.appendChild(el('p','Model 3D disederhanakan dan dipakai untuk memahami konsep, bukan sebagai gambar kerja.','note')).style.marginTop='18px';
+
+var cv=document.getElementById('c3'),box=cv.parentNode;
+var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,1,3000);
+function resize(){var w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+resize();window.addEventListener('resize',resize);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.75));
+var dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(90,220,140);dl.castShadow=true;
+dl.shadow.mapSize.set(1024,1024);var sc=dl.shadow.camera;sc.left=-200;sc.right=200;sc.top=260;sc.bottom=-120;sc.near=10;sc.far=700;scene.add(dl);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.ShadowMaterial({opacity:0.16}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function mk(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m||0});}
+var mat={steel:mk(0xD2573A,0.55,0.2),dark:mk(0x8A1F1F,0.6),wood:mk(0xE0B97A,0.8),silver:mk(0xcccccc,0.35,0.7),inner:mk(0xB84A30,0.7)};
+function box3(w,h,d,x,y,z,m,p){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(p||scene).add(o);return o;}
+var M=buildModel(THREE,{scene:scene,box:box3,mat:mat})||{};
+
+var ex=(M.explode||[]).map(function(e){return {o:e.obj,b:e.obj.position.clone(),d:new THREE.Vector3(e.x||0,e.y||0,e.z||0)};});
+var sl=document.getElementById('sl3'),btns=document.getElementById('btns'),exT=0,exC=0;
+if(!ex.length)document.getElementById('sliderBox').style.display='none';
+else{sl.addEventListener('input',function(){exT=sl.value/100;});
+var b1=el('button','Pisahkan');b1.onclick=function(){sl.value=100;exT=1;};
+var b2=el('button','Satukan');b2.onclick=function(){sl.value=0;exT=0;};btns.appendChild(b1);btns.appendChild(b2);}
+var acts=(M.aksi||[]).map(function(a){var st={a:a,t:0,c:0};var b=el('button',a.label);b.onclick=function(){st.t=st.t?0:1;b.textContent=st.t?(a.labelOn||a.label):a.label;};btns.appendChild(b);return st;});
+var auto=true,bAuto=el('button','Putar otomatis: aktif');
+function autoLabel(){bAuto.textContent='Putar otomatis: '+(auto?'aktif':'mati');}
+bAuto.onclick=function(){auto=!auto;autoLabel();};btns.appendChild(bAuto);
+
+var K=DESIGN.kamera||{radius:300,target:[0,50,0]},tgt=new THREE.Vector3(K.target[0],K.target[1],K.target[2]);
+var th=0.65,ph=1.3,R=K.radius,down=false,lx=0,ly=0;
+cv.addEventListener('pointerdown',function(e){down=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';auto=false;autoLabel();});
+cv.addEventListener('pointermove',function(e){if(!down)return;th-=(e.clientX-lx)*0.008;ph=Math.max(0.35,Math.min(1.55,ph-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;});
+cv.addEventListener('pointerup',function(){down=false;cv.style.cursor='grab';});
+function loop(){requestAnimationFrame(loop);
+if(auto)th+=0.006;
+exC+=(exT-exC)*0.08;
+ex.forEach(function(e){e.o.position.copy(e.b).addScaledVector(e.d,exC);});
+acts.forEach(function(s){s.c+=(s.t-s.c)*0.1;s.a.apply(s.c);});
+cam.position.set(tgt.x+R*Math.sin(ph)*Math.sin(th),tgt.y+R*Math.cos(ph),tgt.z+R*Math.sin(ph)*Math.cos(th));
+cam.lookAt(tgt);renderer.render(scene,cam);}
+loop();
+})();
+</script>
+</body>
+</html>

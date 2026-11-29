@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruma</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF0F2;--surface:#fff;--text:#1B1E21;--muted:#5C646B;--line:#D5D9DD;--accent:#C4492B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#15181B;--surface:#1F2327;--text:#ECEEF0;--muted:#9AA3AA;--line:#33393E;--accent:#E8704A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;font-weight:500;margin:0 0 12px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:18px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+a.card:hover,a.card:focus-visible{border-color:var(--accent);outline:none}
+.card h2{font-size:18px;font-weight:500;margin:0 0 6px}
+.card p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.card small{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ruma</h1>
+<p class="lead">Setiap desain punya halaman sendiri dengan brief dan model 3D yang bisa diputar.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+fetch('designs.json').then(function(r){return r.json();}).then(function(list){
+  var g=document.getElementById('grid');
+  list.slice().reverse().forEach(function(d){
+    var a=document.createElement('a');a.className='card';a.href='desain/'+d.slug+'/';
+    var h=document.createElement('h2');h.textContent=d.judul;
+    var p=document.createElement('p');p.textContent=d.ringkasan;
+    var s=document.createElement('small');s.textContent=d.kode+', '+d.tanggal;
+    a.appendChild(h);a.appendChild(p);a.appendChild(s);g.appendChild(a);
+  });
+}).catch(function(){
+  document.getElementById('grid').textContent='Daftar desain tidak dapat dimuat. Periksa file designs.json.';
+});
+</script>
+</body>
+</html>
